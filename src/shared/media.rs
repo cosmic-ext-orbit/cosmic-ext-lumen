@@ -269,10 +269,7 @@ impl Media {
     pub fn avatar(&self, url: Option<&str>, fallback: &str) -> icon::Handle {
         url.and_then(|url| self.get(url, Size::Avatar)).map_or_else(
             || icon::from_name(fallback).handle(),
-            |handle| icon::Handle {
-                symbolic: false,
-                data: icon::Data::Image(handle),
-            },
+            |handle| icon::Handle::new(false, icon::Data::Image(handle)),
         )
     }
 

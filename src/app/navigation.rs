@@ -81,7 +81,7 @@ impl App {
     }
 
     pub(super) fn close_drawer(&mut self) {
-        self.drawer = Drawer::Closed;
+        // Keep the drawer content so it can slide out.
         self.drawer_request += 1;
         self.set_show_context(false);
     }
@@ -294,7 +294,7 @@ impl App {
         let Some(api) = self.feed.api() else {
             return Task::none();
         };
-        if matches!(self.drawer, Drawer::Community(_)) {
+        if self.core.window.show_context && matches!(self.drawer, Drawer::Community(_)) {
             self.close_drawer();
         }
         let load = match comment {

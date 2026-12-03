@@ -18,10 +18,6 @@ use lemmy_api_common::lemmy_db_schema::SubscribedType;
 
 impl App {
     pub(super) fn sidebar(&self) -> Option<Element<'_, cosmic::Action<Message>>> {
-        if !self.core.nav_bar_active() {
-            return None;
-        }
-
         let theme = cosmic::theme::active();
         let space = theme.cosmic().spacing;
         let radius = theme.cosmic().corner_radii.radius_s;

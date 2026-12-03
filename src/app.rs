@@ -242,7 +242,7 @@ impl cosmic::Application for App {
         if self.publish.visible {
             return self.update(Message::Publish(publish::Message::Close));
         }
-        if !matches!(self.drawer, Drawer::Closed) {
+        if self.core.window.show_context {
             return self.update(Message::CloseDrawer);
         }
         if self.focused || (!self.can_split() && self.post.selected.is_some()) {
@@ -416,7 +416,7 @@ impl cosmic::Application for App {
                 }
             }
             Message::OpenAccounts => {
-                if matches!(self.drawer, Drawer::Accounts) {
+                if self.core.window.show_context && matches!(self.drawer, Drawer::Accounts) {
                     self.close_drawer();
                 } else {
                     self.drawer = Drawer::Accounts;
@@ -547,7 +547,9 @@ impl App {
         let Some(api) = self.feed.api() else {
             return Task::none();
         };
-        if matches!(&self.drawer, Drawer::Community(details) if details.id == id) {
+        if self.core.window.show_context
+            && matches!(&self.drawer, Drawer::Community(details) if details.id == id)
+        {
             self.close_drawer();
             return Task::none();
         }
