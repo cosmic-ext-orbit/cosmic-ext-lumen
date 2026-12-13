@@ -294,7 +294,7 @@ impl App {
         let Some(api) = self.feed.api() else {
             return Task::none();
         };
-        if self.core.window.show_context && matches!(self.drawer, Drawer::Community(_)) {
+        if self.core.show_context() && matches!(self.drawer, Drawer::Community(_)) {
             self.close_drawer();
         }
         let load = match comment {

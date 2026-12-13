@@ -9,7 +9,6 @@ use crate::{
 };
 use cosmic::{
     Element,
-    app::{ContextDrawer, context_drawer},
     cosmic_theme::Layer,
     iced::{Alignment, Length, core::text::Wrapping},
     widget::{self, button, icon, pane_grid},
@@ -17,7 +16,7 @@ use cosmic::{
 use lemmy_api_common::lemmy_db_schema::SubscribedType;
 
 impl App {
-    pub(super) fn sidebar(&self) -> Option<Element<'_, cosmic::Action<Message>>> {
+    pub(super) fn sidebar(&self) -> Element<'_, cosmic::Action<Message>> {
         let theme = cosmic::theme::active();
         let space = theme.cosmic().spacing;
         let radius = theme.cosmic().corner_radii.radius_s;
@@ -53,19 +52,17 @@ impl App {
         } else {
             Length::Fixed(240.0)
         };
-        Some(
-            widget::container(
-                widget::scrollable(widget::container(entries).padding(space.space_xxs))
-                    .class(cosmic::style::iced::Scrollable::Minimal)
-                    .height(Length::Fill),
-            )
-            .width(width)
-            .height(Length::Fill)
-            .class(cosmic::theme::Container::custom(
-                widget::nav_bar::nav_bar_style,
-            ))
-            .into(),
+        widget::container(
+            widget::scrollable(widget::container(entries).padding(space.space_xxs))
+                .class(cosmic::style::iced::Scrollable::Minimal)
+                .height(Length::Fill),
         )
+        .width(width)
+        .height(Length::Fill)
+        .class(cosmic::theme::Container::custom(
+            widget::nav_bar::nav_bar_style,
+        ))
+        .into()
     }
 
     pub(super) fn search_control(&self) -> Vec<Element<'_, Message>> {
@@ -249,10 +246,9 @@ impl App {
         }
     }
 
-    pub(super) fn drawer_view(&self) -> Option<ContextDrawer<'_, Message>> {
+    pub(super) fn drawer_view(&self) -> widget::ContextDrawer<'_, Message> {
         let space = cosmic::theme::active().cosmic().spacing;
-        match &self.drawer {
-            Drawer::Closed => None,
+        let content = match &self.drawer {
             Drawer::Accounts => {
                 let mut content = widget::column::with_capacity(3).spacing(space.space_s);
                 if !self.accounts.busy {
@@ -270,10 +266,7 @@ impl App {
                 if let Some(error) = self.media.preference_error() {
                     content = content.push(widget::text::caption(error));
                 }
-                Some(
-                    context_drawer(content, Message::CloseDrawer)
-                        .title(fl!("accounts-and-instances")),
-                )
+                content
             }
             Drawer::Community(details) => {
                 let mut content = widget::column::with_capacity(6).spacing(space.space_s);
@@ -332,8 +325,10 @@ impl App {
                 if let Some(error) = &details.follow_error {
                     content = content.push(widget::text::body(error));
                 }
-                Some(context_drawer(content, Message::CloseDrawer).title(fl!("community-details")))
+                content
             }
-        }
+        };
+
+        widget::context_drawer(content, Message::CloseDrawer).title(self.drawer.title())
     }
 }

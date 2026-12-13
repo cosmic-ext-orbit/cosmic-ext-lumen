@@ -1,7 +1,7 @@
 mod navigation;
 mod view;
 
-use crate::shared::api::Api;
+use crate::{fl, shared::api::Api};
 use navigation::CachedNavigation;
 
 use crate::{
@@ -12,7 +12,7 @@ use cosmic::{
     ApplicationExt,
     app::Task,
     iced::{self, Subscription, keyboard, widget::operation, window},
-    widget::{markdown, nav_bar, pane_grid},
+    widget::{self, markdown, nav_bar, pane_grid},
 };
 use lemmy_api_common::{
     lemmy_db_schema::{SubscribedType, newtypes::CommunityId, source::community::Community},
@@ -42,9 +42,16 @@ enum NavItem {
 #[derive(Default)]
 enum Drawer {
     #[default]
-    Closed,
     Accounts,
     Community(Box<CommunityDetails>),
+}
+impl Drawer {
+    fn title(&self) -> String {
+        match self {
+            Drawer::Accounts => fl!("accounts"),
+            Drawer::Community(_) => fl!("community-details"),
+        }
+    }
 }
 
 struct CommunityDetails {
@@ -131,7 +138,7 @@ impl cosmic::Application for App {
             startup_navigation: None,
             destination: Destination::Feed,
             community_scope: None,
-            drawer: Drawer::Closed,
+            drawer: Drawer::Accounts,
             drawer_request: 0,
             pending_follow: None,
             session: 0,
@@ -174,7 +181,7 @@ impl cosmic::Application for App {
         (app, Task::batch([title, preview.chain(restore), avatars]))
     }
 
-    fn nav_bar(&self) -> Option<cosmic::Element<'_, cosmic::Action<Message>>> {
+    fn nav_bar(&self) -> cosmic::Element<'_, cosmic::Action<Message>> {
         self.sidebar()
     }
 
@@ -216,7 +223,7 @@ impl cosmic::Application for App {
         vec![self.account_control()]
     }
 
-    fn context_drawer(&self) -> Option<cosmic::app::ContextDrawer<'_, Message>> {
+    fn context_drawer(&self) -> widget::ContextDrawer<'_, Message> {
         self.drawer_view()
     }
 
@@ -242,7 +249,7 @@ impl cosmic::Application for App {
         if self.publish.visible {
             return self.update(Message::Publish(publish::Message::Close));
         }
-        if self.core.window.show_context {
+        if self.core.show_context() {
             return self.update(Message::CloseDrawer);
         }
         if self.focused || (!self.can_split() && self.post.selected.is_some()) {
@@ -416,7 +423,7 @@ impl cosmic::Application for App {
                 }
             }
             Message::OpenAccounts => {
-                if self.core.window.show_context && matches!(self.drawer, Drawer::Accounts) {
+                if self.core.show_context() && matches!(self.drawer, Drawer::Accounts) {
                     self.close_drawer();
                 } else {
                     self.drawer = Drawer::Accounts;
@@ -547,7 +554,7 @@ impl App {
         let Some(api) = self.feed.api() else {
             return Task::none();
         };
-        if self.core.window.show_context
+        if self.core.show_context()
             && matches!(&self.drawer, Drawer::Community(details) if details.id == id)
         {
             self.close_drawer();
