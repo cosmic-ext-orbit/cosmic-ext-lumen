@@ -1045,7 +1045,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-lumen"
-version = "0.1.0"
+version = "0.1.2"
 dependencies = [
  "directories",
  "i18n-embed",
