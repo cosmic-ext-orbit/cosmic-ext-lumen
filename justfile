@@ -108,10 +108,13 @@ appimage:
     cargo build --locked --release --target-dir "$target_dir"
     install -Dm644 "{{metainfo}}" "$tools/AppDir/usr/share/metainfo/{{appid}}.metainfo.xml"
     install -Dm644 "{{icon}}" "$tools/{{appid}}.svg"
-    desktop-file-validate "{{desktop}}"
+    install -Dm644 "{{desktop}}" "$tools/{{appid}}.desktop"
+    version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+    sed -i "/^\[Desktop Entry\]/a X-AppImage-Version=$version" "$tools/{{appid}}.desktop"
+    desktop-file-validate "$tools/{{appid}}.desktop"
     APPIMAGE_EXTRACT_AND_RUN=1 "$tools/linuxdeploy" --appdir "$tools/AppDir" \
       --executable "$target_dir/release/{{name}}" \
-      --desktop-file "{{desktop}}" \
+      --desktop-file "$tools/{{appid}}.desktop" \
       --icon-file "$tools/{{appid}}.svg"
 
     cd "$tools"
